@@ -1,5 +1,6 @@
 # Distinct Distances in General Position Without Four Concyclic Points (Erdős Problem #654)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25177758.svg)](https://doi.org/10.5281/zenodo.25177758)
 [![Lean 4](https://img.shields.io/badge/Lean%204-Verified%20(0%20sorry)-brightgreen)](lean/Erdos654.erdos_654.variants.general_position.lean)
 [![CI Check](https://img.shields.io/badge/LeftToSolve-check%20SUCCESS-brightgreen)](https://github.com/lefttosolve2/open-math-agents/pull/286393)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
@@ -38,7 +39,9 @@ In `lefttosolve2/open-math-agents` (Apache-2.0), the reduction `R1` isolating th
   title        = {Distinct Distances in General Position Without Four Concyclic Points (Erdős Problem #654): A Formally Verified Proof in Lean 4},
   author       = {Wijaya, Raditya Muhyidin},
   year         = {2026},
-  url          = {https://github.com/deetilya/erdos-654-distinct-distances},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25177758},
+  url          = {https://doi.org/10.5281/zenodo.25177758},
   note         = {Lean 4 formal verification against google-deepmind/formal-conjectures (PR lefttosolve2/open-math-agents\#286393)}
 }
 ```
