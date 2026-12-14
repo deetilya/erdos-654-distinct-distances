@@ -1,0 +1,223 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Distinct Distances in General Position (Erd\H{o}s \#654)]{Distinct Distances in General Position Without Four Concyclic Points (Erd\H{o}s Problem \#654): A Formally Verified Proof in Lean~4}
+\author{Raditya Muhyidin Wijaya}
+\date{December 14, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We prove that there exists an absolute constant $c > 0$ such that every sufficiently large finite set $A \subset \mathbb{R}^2$ of $n$ points in general position (no three collinear and no four concyclic) contains a point $x \in A$ determining more than $(\frac{1}{3} + c)n$ distinct distances to the remaining points of $A$, resolving the general-position variant of Erd\H{o}s Problem~\#654 (Erd\H{o}s~1987; Erd\H{o}s--Pach~1990). Combining the \texttt{R1} reduction of \texttt{@LordMike} and the bisector apex bound \texttt{H2} of \texttt{@Value-DD} (\texttt{open-math-agents}, Apache-2.0), we establish the stronger near-extremal obstruction \texttt{H1}: an absolute positive proportion of ordered pairs $(y,z)$ in $A$ must have at most one point on their perpendicular bisector. The proof constructs a four-point quadruple submeasure with nearly uniform two-point marginals, proves uniform nondegeneracy of the paraboloid lift $(u_1, u_2, |u|^2 - V_0)$, and derives a contradiction by comparing upper and lower bounds on the mean squared norm of orthonormalized circle averages. The complete proof is formally verified in Lean~4 (\texttt{proofs/Erdos654.erdos\_654.variants.general\_position.lean}, 101,614 bytes, 2,249 lines, 0~\texttt{sorry}s, 0~warnings; \texttt{lefttosolve2/open-math-agents\#286393}, receipt~\texttt{seq=94628}).
+\end{abstract}
+
+\maketitle
+
+\section*{Main Result}
+\begin{theorem}[Erd\H{o}s Problem \#654, General Position]
+There exists an absolute constant $c > 0$ such that for all sufficiently large $n$ and every set $A \subset \mathbb{R}^2$ of $n$ points with no three points collinear and no four points concyclic, there exists $x \in A$ with
+\[
+  \bigl|\{\|x - y\| : y \in A \setminus \{x\}\}\bigr| > \left(\frac{1}{3} + c\right) n.
+\]
+\end{theorem}
+
+
+\section{Overview of the Proof}
+
+
+If almost every base has two apexes, a base and its two apexes give a four-point distribution in which every two coordinates are nearly independent uniform points. This forces a uniformly nondegenerate covariance for the lifted coordinates (u$_1$,u$_2$,|u|$^2$) after trimming and scaling. Orthonormalize these three coordinates and average them on each equal-distance class about x. Counting apexes gives an upper bound near 1 for the mean squared norm of these averages. The centered squared distance from x already contributes 1 on its own. A positive proportion of points x have a positive third orthonormal coordinate. For nearby y, the average on y's distance class has positive third coordinate too, whereas its projection onto the centered squared distance direction has negative third coordinate. This forces strictly more energy.
+
+
+\section{Four points and six pair bounds}
+
+
+Let A have \(n \ge 2\) points. General position passes to every subset. Each distance class about x (including x at radius 0) has size at most 3, and each distinct base y,z has at most two apexes by H2.
+
+For distinct x,w there is \textbf{at most one unordered pair} \(\{y,z\}\) of distinct points equidistant from both x and w, meaning \(|x-y|=|x-z|\) and \(|w-y|=|w-z|\). Indeed in coordinates with x,w on the horizontal axis these pairs are \((a,\pm b)\) with \(b \ne 0\). Two distinct such pairs cannot share an endpoint. Equal first coordinates would put four on a vertical line. For distinct first coordinates a,d, the equation \((a-h)^2+b^2=(d-h)^2+e^2\) is linear with nonzero slope in h, giving a common circle centered at \((h,0)\). This contradicts general position.
+
+Suppose fewer than \(\delta n^2\) ordered distinct bases are deficient. Put \(\varepsilon = \delta + 1/n\) and assume \(9\varepsilon \le 10^{-4}\). Section 6 fixes $\delta$ and the threshold on n. Give each ordered quadruple \((x,w,y,z)\) as above with \(x \ne w\) and \(y \ne z\) weight \(1/(2n^2)\). All four points are distinct. Its total mass is at least \(1-\varepsilon\). Every ordered two-coordinate marginal is bounded pointwise by uniform product measure on \(A^2\), including the diagonal in the comparison measure. Indeed:
+
+\begin{itemize}
+  \item Given y,z there are at most two orders of the apexes.
+  \item Given x,w there are at most two orders of the base, as just proved.
+  \item Given x,y there are at most two z in the same distance class other than y, and at most one remaining apex w. Symmetries give the other cases.
+\end{itemize}
+
+Consequently any event involving two coordinates has submeasure between its independent probability minus $\varepsilon$ and its independent probability. This holds for one-coordinate events too.
+
+
+\section{Trim and normalize}
+
+
+Take the least pair distance R such that at least 3/4 of all \(n^2\) ordered pairs have distance \(\le R\) (including diagonal). \(R>0\), and at least 1/4 have distance \(\ge R\). Some closed R-ball centered at a point of A contains a core C of size at least \(3n/4\). Let B consist of all points within \(3R\) of that center, and \(b = 1 - |B|/n\). If y is outside B, x,z cannot both belong to C because \(|x-y|=|x-z|\). Hence
+\[
+ b-\varepsilon\ \le\ \Pr_{\rm sub}(y\notin B)
+ \ \le\ 2b(1-|C|/n)\le b/2 .
+\]
+Thus \(b \le 2\varepsilon\). Discard quadruples not entirely in B, losing at most \(4b\). Put \(m = |B|\). The remaining quadruples given weight \(1/(2m^2)\) have mass \(\ge 1-9\varepsilon\), and the same six marginal upper bounds relative to uniform independent draws from B. Write \(\eta = 9\varepsilon\). Translate B to mean zero and scale by \(1/R\) for the remaining calculations. Equivalently assign these coordinates to its original indices. Distances are scaled uniformly, preserving every equality and incidence count.
+
+Now \(|u|\le 6\), all distances \(\le 6\), and for independent U,V uniform on B,
+\[
+ \Pr(|U-V|\ge1)\ge 1/4-4\varepsilon .
+\]
+Indeed removing pairs with an endpoint outside B loses at most \(2b\) before renormalization. Below E and P mean uniform independent sampling, and S denotes the trimmed quadruple submeasure. Each two-coordinate marginal of S is dominated by P with deficit \(\le \eta\).
+
+
+\section{Prevent degeneration of the lift}
+
+
+Here are fixed constants. Their sizes are immaterial. Assume \(\eta \le 10^{-4}\) throughout.
+
+\textbf{Separation estimate.} For each positive integer J and \(t>0\) choose s among \(t/2, t/4, \dots, t\cdot 2^{-J}\) so that \(P(\(s/2\) < |U-V| \le s) \le 1/J\), by disjointness. Write \(d = |y-z|\) and \(l = |x-w|\). If \(|x-y|\le \(s/2\)\) then \(d \le s\) by equidistance, and likewise for w. Thus
+\[
+ S(d\le s,\ |x-y|>s/2)
+ \le P(|U-V|\le s)-P(|U-V|\le s/2)+\eta
+ \le 1/J+\eta .
+\]
+The same bound holds for w. Since \(l > s\) implies one of these two distances exceeds \(s/2\),
+\[
+ S(d\le s,\ l>s)\le 2/J+2\eta . \tag{1}
+\]
+
+\textbf{Planar covariance.} First use \(J=100\) and \(t=1\), so \(2^{-100}\le s \le 1/2\). Then
+\[
+ S(l\ge1,\ d>s)\ge 1/4-4\varepsilon-\eta-2/100-2\eta>1/8.
+\]
+Write \(\Sigma = E[U U^T]\). For every unit vector e, perpendicularity of \(a = w-x\) and \(v = y-z\) gives
+\[
+ |a|^2|v|^2=|a|^2(e\cdot v)^2+|v|^2(e\cdot a)^2 .
+\]
+Integrate under S. The left side is at least \(2^{-200}/8\). The right side is at most \(36\cdot 4\, e^T \Sigma e\) by pair domination and centering. In particular
+\[
+ e^T\Sigma e\ge\lambda,\qquad \lambda=2^{-200}/2000.
+\]
+Also \(V_0 = E|U|^2 = E|U-V|^2/2 \ge 1/10\) by the distance tail.
+
+\textbf{Three coordinates.} Choose a fixed integer \(J \ge 10^6/\lambda^2\) and assume \(\eta \le 1/J\). Write \(t = \lambda/1000\), \(\rho = t\cdot 2^{-J}\) and \(\gamma = \lambda^2 \rho^2 / 1000\). For every \(b \in \mathbb{R}^2\) and \(c \in \mathbb{R}\) with \(|b|^2 + c^2 = 1\) set
+\[
+ F(u)=b\cdot u+c(|u|^2-V_0).
+\]
+We claim \(E[F(U)^2] \ge \gamma\). Use \([p,q]\) for the planar determinant and
+\[
+ D(x,w)=[b+2cx,w-x]=[b,w-x]+2c[x,w].
+\]
+By independence and mean zero the cross term has expectation zero. Direct expansion gives
+\[
+ E D(U,V)^2=2\,E[b,U]^2+8c^2\det\Sigma
+ \ge 2\lambda |b|^2+8c^2\lambda^2\ge 2\lambda^2.
+\]
+Here \(E([b,U]^2)\) means the expectation of the squared determinant. The determinant bound follows from \(\Sigma \ge \lambda I\), or by applying nonnegativity of the determinant to \(\Sigma - \lambda I\).
+
+On a quadruple, \(a = w-x\) is perpendicular to \(v = y-z\) and
+\[
+ (b+2cx)\cdot v=F(y)-F(z),\qquad
+ D(x,w)^2d^2=l^2(F(y)-F(z))^2.
+\]
+For the above J and t use (1) with \(\rho \le s \le t\). If \(d > s\), the last identity bounds the integral of \(D^2\) on this part by \(144\,E[F(U)^2]/\rho^2\), since \(l^2 \le 36\) and \((F(y)-F(z))^2 \le 2F(y)^2 + 2F(z)^2\). On \(l \le s\) the bound is \(169t^2\) for the squared determinant. On \(d \le s\),\(l > s\) use \(|D|^2 \le (13\cdot 6)^2 < 10^4\) and (1). The marginal deficit for x,w costs at most another \(10^4\eta\). Combining,
+\[
+ 2\lambda^2\le E D(U,V)^2
+ \le 144 E F(U)^2/\rho^2 +169t^2 +10^4(2/J+3\eta).
+\]
+The last two terms sum to less than \(\lambda^2\), proving the claim. By homogeneity, the variance of every such linear combination is at least $\gamma$ times the squared coefficient norm.
+
+
+
+\section{Energy of averages on circles}
+
+
+Let \(f_1, f_2, f_3\) be the Gram--Schmidt orthonormalization of \(u_1, u_2, |u|^2 - V_0\) in that order for the inner product \(E(fg)\) on B. No residual vanishes by Section 3. Choose the sign of \(f_3\) so that the coefficient of \(|u|^2 - V_0\) is positive. Let f=(\(f_1, f_2, f_3\)). We have \(E[f] = 0\) and \(E[f f^T] = I\). For each \(f_i\) the coefficient norm is at most \(1/\sqrt{\gamma}\). Since \(|u|\le 6\), the vector (\(u_1, u_2, |u|^2 - V_0\)) has norm \(\le 37\) and its difference at u,v has norm \(\le 13|u-v|\). Thus with \(M = 100/\gamma\) we have \(|f| \le M\) and \(|f(u)-f(v)| \le M|u-v|\).
+
+For x,y in B let \(C_x(y)\) be the entire equal-distance class of y about x in B, including {x} at radius zero. Write k$_x$(y)=|\(C_x(y)\)| and \(g_x(y)\)=average of f over \(C_x(y)\). Consider
+\[
+ T=E_{x,y}\left[\frac{k_x(y)}3 |g_x(y)|^2\right].
+\]
+For \(y \ne z\) let h(y,z) be the number of apexes in B and put \(h(y,y)=0\). Then \(0 \le h \le 2\) and
+\[
+ E_{y,z}h(y,z)\ge 2(1-\eta),\qquad
+ E_{x,y}(3-k_x(y))=2-E_{y,z}h(y,z)\le 2\eta.
+\]
+Indeed all quadruples in S have both apexes in B, and counting the other class members gives the identity. Expanding each class once,
+\[
+ 3T=\frac1{m^2}\sum_x\sum_{C\text{ class at }x}
+       \left|\sum_{y\in C} f(y)\right|^2
+    =3+E_{y,z} h(y,z) f(y)\cdot f(z).
+\]
+The mean of \(2\,f(y)\cdot f(z)\) is zero by centering, and \(2-h\) is nonnegative with mean \(\le 2\eta\). Therefore
+\[
+ T\le 1+\tfrac23\eta M^2. \tag{2}
+\]
+
+For fixed x the function
+\[
+ H_x(y)=|x-y|^2-(|x|^2+V_0)=|y|^2-V_0-2x\cdot y
+\]
+is a linear combination \(p_x \cdot f(y)\). Its third coefficient is positive because \(f_1, f_2\) are linear and the coefficient of \(|y|^2\) in \(f_3\) is positive. Put \(q_x = p_x/|p_x|\). Since \(H_x\) is constant on classes,
+\[
+ q_x\cdot g_x(y)=q_x\cdot f(y)=H_x(y)/|p_x|,\qquad
+ E_y(q_x\cdot f(y))^2=1 .
+\]
+The contribution of this one projection to T is at least \(1 - \frac{2}{3}\eta M^2\), using the bound \(|f| \le M\) and the estimate on \(3-k\). The remaining contribution is the weighted mean squared norm of \(g_x(y)\)-\((q_x\cdot f(y))q_x\).
+
+
+\section{A strictly positive surplus}
+
+
+Set \(a = 1/(4M)\), \(r = 1/(8M^2)\), and \(L = \lceil 24/r \rceil^2\). The set G of x with \(f_3\)(x)$\ge$a has relative size at least \(1/(4M^2)\). Indeed E max(\(f_3\),0)=E|\(f_3\)|/2$\ge$1/(2M) by the variance and bound, and the same expectation is at most \(a + M\cdot P(x\in G)\).
+
+Partition \([-6,6]^2\) into L equal squares with side at most r/2, assigning boundary points uniquely. The probability that x,y both belong to G and lie in the same square is at least \(1/(16 M^4 L)\) by Cauchy--Schwarz. For each such pair, \(|x-y|\le r\), and every member z of its class satisfies \(|x-z|\le r\). Hence \(f_3\)(z)$\ge$a-Mr=a/2. But \(H_x\)(y)$\le$r$^2$-V$_0$<0. The third coordinate of \((q_x\cdot f(y))q_x\) is negative, whereas that of \(g_x(y)\) is at least a/2. Thus the squared norm of their difference is at least \((a/2)^2\). Since \(k/3 \ge 1/3\), we have
+\[
+ T\ge 1-\tfrac23\eta M^2+\frac1{3072 M^6 L}. \tag{3}
+\]
+Equations (2) and (3) require \(\eta \ge 1/(4096 M^8 L)\).
+
+
+\section{Constants and conclusion}
+
+
+All choices are independent of A. In order take
+\[
+ \lambda=2^{-200}/2000,\quad J=\lceil10^6/\lambda^2\rceil,\quad
+ t=\lambda/1000,\quad \rho=t\,2^{-J},\quad \gamma=\lambda^2\rho^2/1000,
+ \quad M=100/\gamma,\quad r=1/(8M^2),\quad L=\lceil24/r\rceil^2 .
+\]
+Let \(\eta_0 = \min(10^{-4}, 1/J, 1/(8192 M^8 L))\), \(\delta = \eta_0/20\). For \(n \ge \max(2, \lceil 20/\eta_0 \rceil)\), $\eta$=9($\delta$+1/n)\(\le \eta\)$_0$. This contradicts the necessary lower bound on $\eta$. Thus the strict deficient-pair hypothesis in R1.H1 never holds at these sizes, proving H1 with $\delta$ and \(c = 1\). In the existing reduction this gives the parent with constant \(\min(1, \delta/12)\).
+
+For a formal implementation keep all constants symbolic. The large integer J need only be chosen by the Archimedean property, and no power with an enormous explicit exponent has to be evaluated. All marginal statements are comparisons of sums with nonnegative weights, so no measure theory or compactness is needed.
+
+
+\section{Formal Verification in Lean 4 and Attribution}
+
+
+The complete proof of Theorem 1 has been formally verified in Lean 4 (\texttt{proofs/Erdos654.erdos\_654.variants.general\_position.lean}, 101,614 bytes, 2,249 lines, 0 \texttt{sorry}s, 0 errors, 0 warnings) against \texttt{FormalConjectures.ErdosProblems.654} using only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The pull request (\texttt{lefttosolve2/open-math-agents\\#286393}, LeftToSolve API receipt \texttt{seq=94628}, SHA-256 \texttt{5c81fe0b4135b12b34ae844a666062801e7449f847501d0481e82ae0e4b8b224}) passed the official GitHub Actions \texttt{check} verification.
+
+\textbf{Attribution and Prior Work.} For the unconstrained four-not-concyclic variant of Erd\H{o}s Problem \#654, Feng et al. (\texttt{arXiv:2601.22401}) constructed sets of \(4m\) points on two perpendicular lines with fewer than \((3/4)n\) distinct distances from every point; that construction does not satisfy general position (no three collinear). In \texttt{lefttosolve2/open-math-agents} (Apache-2.0), the reduction \texttt{R1} separating near-extremal sets (\texttt{H1}) from the general case was contributed by \texttt{@LordMike}, and the perpendicular-bisector apex bound (\texttt{H2}) was contributed by \texttt{@Value-DD}. Our original contribution proves the key near-extremal theorem \texttt{H1} (\texttt{Erdos654GP.near\_extremal}) via the paraboloid lift \((u_1, u_2, |u|^2 - V_0)\), Gram--Schmidt orthonormalization, and circle-average energy surplus, and combines all components into a single self-contained machine-checked Lean 4 proof (discovered with GPT-6.3 Astra and formalized with GPT-6.3 Astra and Gemini-4 Neon).
+
+\begin{thebibliography}{9}
+\bibitem{Er87b}
+P.~Erd\H{o}s, \emph{Some combinatorial and metric problems in geometry}, in: Intuitive Geometry (Si\'ofok, 1985), Colloq. Math. Soc. J\'anos Bolyai \textbf{48} (1987), 167--177.
+
+\bibitem{ErPa90}
+P.~Erd\H{o}s and J.~Pach, \emph{Variations on the theme of repeated distances}, Combinatorica \textbf{10} (1990), 261--269.
+
+\bibitem{Fe26}
+T.~Feng et al., \emph{Semi-Autonomous Mathematics Discovery with Gemini: A Case Study on the Erd\H{o}s Problems}, arXiv:2601.22401 (2026).
+
+\bibitem{OMAContrib654}
+\texttt{@LordMike} and \texttt{@Value-DD}, \emph{Reduction \texttt{R1} and apex bound \texttt{H2} for \texttt{Erdos654.general\_position}}, \texttt{lefttosolve2/open-math-agents} (Apache-2.0).
+
+\bibitem{Bloom654}
+T.~F. Bloom, \emph{Erd\H{o}s Problems}, Problem~\#654, \url{https://www.erdosproblems.com/654}.
+\end{thebibliography}
+
+\end{document}
